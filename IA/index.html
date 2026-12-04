@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toppings de pizza: hombres vs. mujeres</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{
+  --bg:#f5f6f2; --surface:#ffffff; --text:#1d2420; --muted:#5d6861; --line:#dde2da;
+  --m:#2f6f8f; --f:#d4552f; --track:#eaede7;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151a17; --surface:#1e2521; --text:#eef1ec; --muted:#a3ada6; --line:#2e3832;
+    --m:#6bb3d6; --f:#f0805c; --track:#2a332e; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151a17; --surface:#1e2521; --text:#eef1ec; --muted:#a3ada6; --line:#2e3832;
+  --m:#6bb3d6; --f:#f0805c; --track:#2a332e; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:860px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(1.6rem,4.5vw,2.4rem);font-weight:800;margin:0 0 6px;letter-spacing:-.02em}
+p.sub{margin:0 0 22px;color:var(--muted);max-width:60ch}
+.bar-controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.legend{display:flex;gap:16px;font-size:.95rem}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.sorts{display:flex;gap:6px;flex-wrap:wrap}
+.sorts button{font:inherit;font-size:.9rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.sorts button[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.sorts button:focus-visible{outline:2px solid var(--m);outline-offset:2px}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.row{display:grid;grid-template-columns:minmax(86px,130px) 1fr 34px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.name{font-weight:600;font-size:.95rem}
+.bars{display:flex;flex-direction:column;gap:3px}
+.b{display:flex;align-items:center;gap:6px;height:15px}
+.b .fill{height:100%;border-radius:0 4px 4px 0;min-width:2px;transition:width .35s ease}
+.b.m .fill{background:var(--m)} .b.f .fill{background:var(--f)}
+.b .v{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:22px}
+.tot{font-size:.9rem;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.head{display:grid;grid-template-columns:minmax(86px,130px) 1fr 34px;gap:10px;font-size:.78rem;color:var(--muted);padding:2px 0 4px}
+.head span:last-child{text-align:right}
+.note{margin-top:12px;font-size:.85rem;color:var(--muted)}
+.wrap{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){.b .fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Toppings de pizza: hombres vs. mujeres</h1>
+  <p class="sub">Porcentaje de encuestados que elige cada ingrediente, según el total y por género.</p>
+
+  <div class="bar-controls">
+    <div class="legend" aria-label="Referencias">
+      <span><i style="background:var(--m)"></i>Hombres</span>
+      <span><i style="background:var(--f)"></i>Mujeres</span>
+    </div>
+    <div class="sorts" role="group" aria-label="Ordenar por">
+      <button data-sort="total" aria-pressed="true">Total</button>
+      <button data-sort="diff" aria-pressed="false">Mayor diferencia</button>
+      <button data-sort="name" aria-pressed="false">A–Z</button>
+    </div>
+  </div>
+
+  <div class="chart wrap">
+    <div class="head"><span>Topping</span><span>Porcentaje</span><span>Total</span></div>
+    <div id="rows"></div>
+  </div>
+  <p class="note">Las barras van de 0 a 70. “Mayor diferencia” ordena por la brecha absoluta entre hombres y mujeres.</p>
+</main>
+
+<script>
+const DATA = [
+  ["Mushrooms",65,63,68],["Onion",62,62,63],["Ham",61,66,56],["Peppers",60,63,57],
+  ["Chicken",56,60,52],["Pepperoni",56,66,46],["Tomato",51,49,54],["Bacon",49,56,43],
+  ["Pineapple",42,40,44],["Sweetcorn",42,38,46],["Beef",36,47,26],["Olives",33,33,32],
+  ["Chillies",31,42,22],["Jalapenos",30,39,21],["Spinach",26,20,32],["Pork",25,34,17],
+  ["Tuna",22,23,21],["Anchovies",18,21,15],["Something else",11,12,10]
+].map(([name,total,m,f])=>({name,total,m,f}));
+const MAX = 70;
+const rowsEl = document.getElementById("rows");
+
+function bar(cls, val){
+  const d = document.createElement("div");
+  d.className = "b " + cls;
+  d.innerHTML = '<div class="fill" style="width:' + (val/MAX*100) + '%"></div><span class="v">' + val + '</span>';
+  return d;
+}
+
+function render(mode){
+  const list = DATA.slice();
+  if(mode==="total") list.sort((a,b)=>b.total-a.total);
+  if(mode==="diff") list.sort((a,b)=>Math.abs(b.m-b.f)-Math.abs(a.m-a.f));
+  if(mode==="name") list.sort((a,b)=>a.name.localeCompare(b.name));
+  rowsEl.innerHTML = "";
+  list.forEach(d=>{
+    const row = document.createElement("div");
+    row.className = "row";
+    const name = document.createElement("div");
+    name.className = "name"; name.textContent = d.name;
+    const bars = document.createElement("div");
+    bars.className = "bars";
+    bars.append(bar("m", d.m), bar("f", d.f));
+    const tot = document.createElement("div");
+    tot.className = "tot"; tot.textContent = d.total;
+    row.append(name, bars, tot);
+    rowsEl.append(row);
+  });
+}
+
+document.querySelectorAll(".sorts button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".sorts button").forEach(b=>b.setAttribute("aria-pressed", b===btn));
+    render(btn.dataset.sort);
+  });
+});
+render("total");
+</script>
+</body>
+</html>
