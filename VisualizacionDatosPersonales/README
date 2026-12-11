@@ -1,1 +1,29 @@
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>JS Bin</title>
+</head>
+<body>
 
+<h1 align="center">Mi historial de Spotify</h1>
+
+<p align="center">
+  <img src="Artistas%20con%20mas%20resproducciones.svg" alt="Artistas con más reproducciones" width="700">
+</p>
+
+<p align="center">
+  <img src="artistas-mas-escuchados.svg" alt="Artistas más escuchados" width="700">
+</p>
+
+<p align="center">
+  <img src="escucha-vs-reproducciones.svg" alt="Escucha vs reproducciones" width="700">
+</p>
+
+<p align="center">
+  <img src="canciones-mas-escuchadas.svg" alt="Canciones más escuchadas" width="700">
+</p>
+
+
+</body>
+</html>
